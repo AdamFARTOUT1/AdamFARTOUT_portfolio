@@ -1,3 +1,3 @@
 :HL["/AdamFARTOUT_portfolio/_next/static/css/226f4571965e8b3e.css","style"]
-:HL["/AdamFARTOUT_portfolio/_next/static/css/812b80d268ce8314.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"projects","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"music-mind-tracker","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"YAkpDlRTTY79MXpEjP5uY"}
+:HL["/AdamFARTOUT_portfolio/_next/static/css/e8d08d0cce233bbe.css","style"]
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"projects","param":null,"prefetchHints":0,"slots":{"children":{"name":"slug","param":{"type":"d","key":"music-mind-tracker","siblings":null},"prefetchHints":0,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}}}}}},"staleTime":300,"buildId":"BJuicsi49YBvT50iz6xKJ"}

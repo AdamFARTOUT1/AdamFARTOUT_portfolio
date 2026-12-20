@@ -1,6 +1,6 @@
 1:"$Sreact.fragment"
-2:I[7795,["601","static/chunks/601-144f5406456430fa.js","143","static/chunks/143-488c90e952b6071a.js","795","static/chunks/795-cb203d1dd1e012f7.js","419","static/chunks/app/projects/%5Bslug%5D/page-33898cc3da37f96d.js"],"CaseStudy"]
+2:I[7795,["892","static/chunks/892-8b956f0c65d5bcc9.js","558","static/chunks/558-38034c824bd2ce39.js","795","static/chunks/795-e9f718f142deb033.js","419","static/chunks/app/projects/%5Bslug%5D/page-39dd846c8c650724.js"],"CaseStudy"]
 3:I[484,[],"OutletBoundary"]
 4:"$Sreact.suspense"
-0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"slug":"pfe-scheduler"}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"YAkpDlRTTY79MXpEjP5uY"}
+0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"slug":"pfe-scheduler"}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"BJuicsi49YBvT50iz6xKJ"}
 5:null
