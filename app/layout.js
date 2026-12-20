@@ -2,6 +2,7 @@ import "@fontsource-variable/outfit";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
+import "./game/atlas.css";
 import Navbar from "./components/Navbar";
 
 export const metadata = {

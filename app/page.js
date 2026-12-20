@@ -31,6 +31,7 @@ import { useLang } from "./components/Navbar";
 import Projects from "./components/ProjectHoverReveal";
 import CustomCursor from "./components/CustomCursor";
 import Assistant from "./components/Assistant";
+import SkillTree from "./game/SkillTree";
 import Hero from "./components/Hero";
 import Story from "./components/Story";
 import { motion } from "framer-motion";
@@ -462,6 +463,7 @@ export default function Home() {
         </section>
         <section id="skills">
           <Heading n="04" title={t("My arsenal", "Compétences")} />
+          <SkillTree />
           <div className="skillGrid">
             {skills.map((g) => (
               <div className="skill" key={g[0]}>

@@ -11,3 +11,13 @@ Edit projects, roles, links and skill groups in `app/data.js`. Keep both PDFs in
 ## GitHub Pages
 
 Build with `NEXT_PUBLIC_BASE_PATH=/AdamFARTOUT_portfolio npm run build -- --webpack` and publish the contents of `out/`, including an empty `.nojekyll`, at the root of the `gh-pages` branch. The source stays on `main`.
+
+## Atlas City
+
+On the homepage, select Game Mode or the scan target over the glasses. Recruiter Mode jumps straight to the portfolio. The video can be paused and respects reduced motion. For accurate video scrubbing, serve the MP4 with byte-range support, as on GitHub Pages.
+
+In the city, move with WASD, arrow keys, the touch joystick or clicks. Press E near a landmark or choose its label to visit. Escape closes the current panel, then the game. The trophy button shows progress and hints. Sound is opt-in. Achievements are stored locally in the browser under `atlas`. If WebGL is unavailable, the destination menu still opens the same content.
+
+In the arena, serve or jump with Space and move with left and right. On a touchscreen, tap a position or use the controls below the court. The first player to three points wins.
+
+City geometry and movement live in `app/game/city.js`. The shared skill tree uses the stack entries in `app/data.js`. Run `npm run lint` before publishing changes.
