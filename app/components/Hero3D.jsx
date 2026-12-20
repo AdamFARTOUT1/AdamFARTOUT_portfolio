@@ -1,151 +1,185 @@
 "use client";
-import { useRef, useEffect } from "react";
-import { Mark } from "./Navbar";
 
-export default function Hero3D({ paused }) {
-  const scene = useRef(null);
+import { useRef, useMemo, useEffect, useState } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import * as THREE from "three";
+
+// Abstract "Thinking Man" built from particles forming a head/body silhouette
+function createRandom() {
+  // Seeded so the figure stays stable across mounts.
+  let seed = 814;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  return random;
+}
+function ThinkingManParticles() {
+  const groupRef = useRef();
+  const pointsRef = useRef();
+  const mouseRef = useRef({ x: 0, y: 0 });
+
+  const { positions, basePositions, colors } = useMemo(() => {
+    const random = createRandom();
+    const count = 2300;
+    const pos = new Float32Array(count * 3);
+    const base = new Float32Array(count * 3);
+    const col = new Float32Array(count * 3);
+
+    for (let i = 0; i < count; i++) {
+      let x, y, z;
+      const section = random();
+
+      if (section < 0.3) {
+        // Head — sphere at top
+        const r = 0.6 + random() * 0.15;
+        const theta = random() * Math.PI * 2;
+        const phi = Math.acos(2 * random() - 1);
+        x = r * Math.sin(phi) * Math.cos(theta);
+        y = r * Math.sin(phi) * Math.sin(theta) + 2.2;
+        z = r * Math.cos(phi);
+      } else if (section < 0.45) {
+        // "Thinking" arm — bent forward toward chin
+        const t = random();
+        x = -0.5 + t * 0.8 + (random() - 0.5) * 0.15;
+        y = 0.5 + t * 1.2 + (random() - 0.5) * 0.15;
+        z = 0.3 - t * 0.4 + (random() - 0.5) * 0.1;
+      } else if (section < 0.7) {
+        // Torso — cylinder shape
+        const angle = random() * Math.PI * 2;
+        const r = 0.5 + random() * 0.2;
+        x = Math.cos(angle) * r * 0.7;
+        y = random() * 1.5 + 0.2;
+        z = Math.sin(angle) * r * 0.5;
+      } else if (section < 0.85) {
+        // Seated legs
+        const t = random();
+        const leg = random() > 0.5 ? 1 : -1;
+        x = leg * (0.2 + t * 0.4) + (random() - 0.5) * 0.1;
+        y = -0.2 - t * 0.6 + (random() - 0.5) * 0.1;
+        z = 0.3 + t * 0.5 + (random() - 0.5) * 0.1;
+      } else {
+        // Ambient floating particles around the figure
+        const r = 2 + random() * 2;
+        const theta = random() * Math.PI * 2;
+        const phi = Math.acos(2 * random() - 1);
+        x = r * Math.sin(phi) * Math.cos(theta);
+        y = r * Math.sin(phi) * Math.sin(theta) + 1;
+        z = r * Math.cos(phi);
+      }
+
+      const i3 = i * 3;
+      pos[i3] = x;
+      pos[i3 + 1] = y;
+      pos[i3 + 2] = z;
+      base[i3] = x;
+      base[i3 + 1] = y;
+      base[i3 + 2] = z;
+
+      // Gold tones
+      const intensity = 0.5 + random() * 0.5;
+      col[i3] = 0.8 * intensity;
+      col[i3 + 1] = 0.62 * intensity;
+      col[i3 + 2] = 0.04 * intensity;
+    }
+
+    return { positions: pos, basePositions: base, colors: col };
+  }, []);
+
   useEffect(() => {
-    const canvas = scene.current,
-      ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    let x = 0,
-      y = 0,
-      tx = 0,
-      ty = 0,
-      frame,
-      last = -100,
-      visible = false;
-    const tau = Math.PI * 2,
-      { cos, sin } = Math;
-    // Project a twisted toroidal bundle of filaments with a rotating cross section.
-    const points = Array.from({ length: 211 }, (_, j) => {
-      const a = (tau * j) / 210;
-      return [cos(a), sin(a), cos(3 * a), sin(3 * a), sin(2 * a), cos(2 * a)];
-    });
-    const nodes = Array.from({ length: 108 }, () => [
-      Math.random() * 600 - 300,
-      Math.random() * 600 - 300,
-      Math.random() * 100,
-    ]);
-    function draw(ms) {
-      const t = paused || motion.matches ? 0 : ms * 0.00032;
-      x += (tx - x) * 0.09;
-      y += (ty - y) * 0.09;
-      const light = document.documentElement.dataset.theme === "light";
-      const color = light ? "149,85,5" : "255,191,86";
-      ctx.clearRect(-300, -300, 600, 600);
-      ctx.globalCompositeOperation = light ? "source-over" : "lighter";
-      ctx.fillStyle = "rgb(" + color + ")";
-      ctx.strokeStyle = ctx.fillStyle;
-      for (const [i, [a, b, c]] of nodes.entries()) {
-        const px = a + cos(t + c) * 7 + x * c * 0.4,
-          py = b + sin(t + c) * 7 + y * c * 0.4;
-        ctx.globalAlpha = 0.25 + 0.23 * sin(c + t);
-        ctx.beginPath();
-        ctx.arc(px, py, 0.6 + c * 0.009, 0, tau);
-        ctx.fill();
-        ctx.globalAlpha = 0.17;
-        ctx.lineWidth = 0.65;
-        ctx.beginPath();
-        for (let j = 0; j < i; j++) {
-          const [u, v, w] = nodes[j],
-            dx = u + cos(t + w) * 7 + x * w * 0.4,
-            dy = v + sin(t + w) * 7 + y * w * 0.4;
-          if ((px - dx) ** 2 + (py - dy) ** 2 < 4300) {
-            ctx.moveTo(px, py);
-            ctx.lineTo(dx, dy);
-          }
-        }
-        ctx.stroke();
-      }
-      const tilt = 0.38 + y * 0.38 + 0.14 * sin(t),
-        turn = x * 0.48 - 0.22;
-      for (let k = 0; k < 84; k++) {
-        const phase = t + k * 0.024 + (Math.floor(k / 28) * tau) / 3,
-          cp = cos(phase),
-          sp = sin(phase);
-        const thick = 42 + 14 * cos(k * 0.225);
-        ctx.lineWidth = k % 14 === 0 ? 1.35 : 0.64;
-        ctx.globalAlpha = k % 14 === 0 ? 0.66 : 0.22;
-        ctx.beginPath();
-        for (const [u, v, a, b, c, d] of points) {
-          const r =
-            180 + thick * (a * cp - b * sp) + 14 * (c * cos(t) + d * sin(t));
-          const z = thick * (b * cp + a * sp) + 32 * b;
-          const Y = r * v * cos(tilt) - z * sin(tilt),
-            Z = r * v * sin(tilt) + z * cos(tilt);
-          const X = r * u * cos(turn) + Z * sin(turn),
-            p = 800 / (800 - Z * cos(turn) + r * u * sin(turn));
-          ctx.lineTo(X * p, Y * p);
-        }
-        ctx.closePath();
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-    }
-    function loop(ms) {
-      if (ms - last > 32) {
-        draw(ms);
-        last = ms;
-      }
-      if (visible && !motion.matches && !paused)
-        frame = requestAnimationFrame(loop);
-    }
-    function restart() {
-      cancelAnimationFrame(frame);
-      if (visible) {
-        last = -100;
-        frame = requestAnimationFrame(loop);
-      }
-    }
-    function move(e) {
-      const b = canvas.getBoundingClientRect();
-      tx = Math.max(-1, Math.min(1, ((e.clientX - b.left) / b.width) * 2 - 1));
-      ty = Math.max(-1, Math.min(1, ((e.clientY - b.top) / b.height) * 2 - 1));
-    }
-    const resize = new ResizeObserver(() => {
-      canvas.width = canvas.height = Math.min(
-        1350,
-        Math.ceil(canvas.clientWidth * devicePixelRatio),
-      );
-      ctx.setTransform(
-        canvas.width / 600,
-        0,
-        0,
-        canvas.width / 600,
-        canvas.width / 2,
-        canvas.width / 2,
-      );
-      restart();
-    });
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      restart();
-    });
-    const colors = new MutationObserver(restart);
-    resize.observe(canvas);
-    observer.observe(canvas);
-    colors.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
-    window.addEventListener("pointermove", move);
-    motion.addEventListener("change", restart);
-    return () => {
-      visible = false;
-      cancelAnimationFrame(frame);
-      resize.disconnect();
-      observer.disconnect();
-      colors.disconnect();
-      window.removeEventListener("pointermove", move);
-      motion.removeEventListener("change", restart);
+    const handleMouseMove = (e) => {
+      mouseRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseRef.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
     };
-  }, [paused]);
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, []);
+
+  useFrame((state) => {
+    if (!pointsRef.current || !groupRef.current) return;
+    const time = state.clock.elapsedTime;
+    const expansion = 1 + Math.sin(time * 0.5) * 0.04;
+    groupRef.current.scale.setScalar(expansion);
+    const posArray = pointsRef.current.geometry.attributes.position.array;
+
+    for (let i = 0; i < posArray.length / 3; i++) {
+      const i3 = i * 3;
+      // Gentle breathing/floating effect
+      posArray[i3] = basePositions[i3] + Math.sin(time * 0.5 + i * 0.1) * 0.03;
+      posArray[i3 + 1] =
+        basePositions[i3 + 1] + Math.cos(time * 0.4 + i * 0.15) * 0.04;
+      posArray[i3 + 2] =
+        basePositions[i3 + 2] + Math.sin(time * 0.3 + i * 0.05) * 0.02;
+    }
+    pointsRef.current.geometry.attributes.position.needsUpdate = true;
+
+    // Gentle rotation following mouse
+    groupRef.current.rotation.y = THREE.MathUtils.lerp(
+      groupRef.current.rotation.y,
+      mouseRef.current.x * 0.85,
+      0.02,
+    );
+    groupRef.current.rotation.x = THREE.MathUtils.lerp(
+      groupRef.current.rotation.x,
+      -mouseRef.current.y * 0.15,
+      0.02,
+    );
+
+    // Slow idle rotation
+    groupRef.current.rotation.y += 0.001;
+  });
+
   return (
-    <div className="scene" aria-hidden="true">
-      <canvas ref={scene} />
-      <Mark />
+    <group ref={groupRef} position={[0, -0.5, 0]}>
+      <points ref={pointsRef}>
+        <bufferGeometry>
+          <bufferAttribute
+            attach="attributes-position"
+            count={positions.length / 3}
+            array={positions}
+            itemSize={3}
+          />
+          <bufferAttribute
+            attach="attributes-color"
+            count={colors.length / 3}
+            array={colors}
+            itemSize={3}
+          />
+        </bufferGeometry>
+        <pointsMaterial
+          vertexColors
+          size={0.036}
+          sizeAttenuation
+          transparent
+          opacity={0.7}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </points>
+    </group>
+  );
+}
+
+export default function Hero3D() {
+  const [enabled, enable] = useState(false);
+  useEffect(() => {
+    const test = document.createElement("canvas").getContext("webgl2");
+    if (!test) return;
+    test.getExtension("WEBGL_lose_context")?.loseContext();
+    const frame = requestAnimationFrame(() => enable(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return (
+    <div className="particles" aria-hidden="true">
+      {enabled ? (
+        <Canvas
+          camera={{ position: [0, 1.5, 6], fov: 50 }}
+          dpr={[1, 1.35]}
+          gl={{ antialias: false, alpha: true }}
+        >
+          <ThinkingManParticles />
+        </Canvas>
+      ) : null}
     </div>
   );
 }

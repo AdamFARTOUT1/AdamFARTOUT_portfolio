@@ -1,7 +1,20 @@
 "use client";
 import { createContext, useContext, useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { Moon, Sun, Menu, X, ArrowUpRight } from "lucide-react";
+import {
+  Moon,
+  Sun,
+  Home,
+  UserRound,
+  BookOpen,
+  Layers3,
+  Hexagon,
+  Sparkles,
+  Send,
+} from "lucide-react";
+import { usePathname } from "next/navigation";
+import { MotionConfig, motion } from "framer-motion";
+import SmoothScroll from "./SmoothScroll";
 const Locale = createContext(0);
 export const useLang = () => useContext(Locale);
 export function Mark() {
@@ -12,17 +25,78 @@ export function Mark() {
   );
 }
 const links = [
-  ["about", "About", "Profil"],
-  ["projects", "Projects", "Projets"],
-  ["experience", "Experience", "Parcours"],
-  ["skills", "Skills", "Compétences"],
-  ["beyond", "Beyond code", "Vie associative"],
-  ["ask", "Ask Adam", "Ask Adam"],
+  ["hero", "Home", "Accueil", Home],
+  ["about", "About", "Profil", UserRound],
+  ["book", "My story", "Parcours", BookOpen],
+  ["projects", "Projects", "Projets", Layers3],
+  ["skills", "Skills", "Compétences", Hexagon],
+  ["ask", "Ask Adam", "Ask Adam", Sparkles],
+  ["contact", "Contact", "Contact", Send],
 ];
+function Dock({ lang }) {
+  const [active, set] = useState("hero"),
+    [hover, focus] = useState(null);
+  useEffect(() => {
+    const sync = () => {
+      const match = links.findLast(
+        ([id]) =>
+          document.getElementById(id)?.getBoundingClientRect().top <=
+          innerHeight * 0.47,
+      );
+      set(match?.[0] || "hero");
+    };
+    const frame = requestAnimationFrame(sync);
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", sync);
+    };
+  }, []);
+  return (
+    <nav
+      className="dock"
+      aria-label={lang ? "Navigation principale" : "Main navigation"}
+    >
+      {links.map(([id, en, fr, Icon], i) => (
+        <motion.a
+          key={id}
+          href={"#" + id}
+          aria-label={lang ? fr : en}
+          aria-current={active === id ? "location" : undefined}
+          onMouseEnter={() => focus(i)}
+          onMouseLeave={() => focus(null)}
+          onFocus={() => focus(i)}
+          onBlur={() => focus(null)}
+          animate={{
+            scale:
+              hover === i
+                ? 1.2
+                : hover !== null && Math.abs(i - hover) === 1
+                  ? 1.06
+                  : 1,
+            y: hover === i ? -6 : 0,
+          }}
+          transition={{ type: "spring", stiffness: 400, damping: 22 }}
+        >
+          <Icon size={19} strokeWidth={1.75} />
+          {active === id && <motion.i layoutId="active-dock" />}
+          {hover === i && (
+            <motion.span
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              {lang ? fr : en}
+            </motion.span>
+          )}
+        </motion.a>
+      ))}
+    </nav>
+  );
+}
 export default function Navbar({ children }) {
   const [lang, language] = useState(0),
     [light, theme] = useState(false),
-    [menu, toggle] = useState(false);
+    path = usePathname();
   const progress = useRef(null);
   useEffect(() => {
     const sync = () => {
@@ -35,9 +109,6 @@ export default function Navbar({ children }) {
         ) +
         ")";
     };
-    const close = (e) => {
-      if (e.key === "Escape") toggle(false);
-    };
     const frame = requestAnimationFrame(() => {
       try {
         language(Number(localStorage.lang === "fr"));
@@ -46,11 +117,10 @@ export default function Navbar({ children }) {
       sync();
     });
     window.addEventListener("scroll", sync, { passive: true });
-    window.addEventListener("keydown", close);
+
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", sync);
-      window.removeEventListener("keydown", close);
     };
   }, []);
   useEffect(() => {
@@ -63,23 +133,8 @@ export default function Navbar({ children }) {
       <a className="skip" href="#main">
         {t("Skip to content", "Aller au contenu")}
       </a>
-      <header>
-        <div className="wrap top">
-          <Link
-            className="logo"
-            href="/#hero"
-            aria-label="Adam Fartout"
-            onClick={() => toggle(false)}
-          >
-            <Mark />
-          </Link>
-          <nav id="menu" className={menu ? "open" : ""}>
-            {links.map(([id, en, fr]) => (
-              <Link key={id} href={"/#" + id} onClick={() => toggle(false)}>
-                {t(en, fr)}
-              </Link>
-            ))}
-          </nav>
+      <MotionConfig reducedMotion="user">
+        <div className="tools">
           <div className="controls">
             <button
               aria-label={t("Français", "English")}
@@ -103,31 +158,19 @@ export default function Navbar({ children }) {
             >
               {light ? <Moon /> : <Sun />}
             </button>
-            <Link
-              className="smallBtn"
-              href="/#contact"
-              onClick={() => toggle(false)}
-            >
-              Contact <ArrowUpRight />
-            </Link>
-            <button
-              className="hamburger"
-              aria-controls="menu"
-              aria-expanded={menu}
-              aria-label="Menu"
-              onClick={() => toggle(!menu)}
-            >
-              {menu ? <X /> : <Menu />}
-            </button>
           </div>
         </div>
         <div className="progress" ref={progress} />
-      </header>
-      {children}
-      <footer className="wrap">
-        <span>© 2026 Adam Fartout</span>
-        <Link href="/#hero">{t("Back to top", "Retour en haut")} ↑</Link>
-      </footer>
+        {path === "/" && <Dock lang={lang} />}
+        <SmoothScroll key={path}>{children}</SmoothScroll>
+        {path === "/" && (
+          <div className="love">{t("Made with love", "Fait avec amour")}</div>
+        )}
+        <footer className="wrap">
+          <span>© 2026 Adam Fartout</span>
+          <Link href="/#hero">{t("Back to top", "Retour en haut")} ↑</Link>
+        </footer>
+      </MotionConfig>
     </Locale.Provider>
   );
 }

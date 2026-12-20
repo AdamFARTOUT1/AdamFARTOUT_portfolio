@@ -15,8 +15,6 @@ import {
   ChessKnight,
   Table2,
   X,
-  Pause,
-  Play,
 } from "lucide-react";
 import { FaLinkedin, FaInstagram, FaGithub, FaWhatsapp } from "react-icons/fa";
 import {
@@ -29,15 +27,53 @@ import {
   github,
   linkedin,
 } from "./data";
-import { useLang, Mark } from "./components/Navbar";
+import { useLang } from "./components/Navbar";
 import Projects from "./components/ProjectHoverReveal";
 import CustomCursor from "./components/CustomCursor";
 import Assistant from "./components/Assistant";
-import Hero3D from "./components/Hero3D";
+import Hero from "./components/Hero";
+import Story from "./components/Story";
+import { motion } from "framer-motion";
+import {
+  SiPython,
+  SiC,
+  SiPhp,
+  SiMysql,
+  SiFlask,
+  SiLaravel,
+  SiDocker,
+  SiGit,
+  SiStreamlit,
+  SiGrafana,
+  SiMqtt,
+  SiHtml5,
+  SiCss,
+  SiOllama,
+} from "react-icons/si";
+import { FaJava, FaEnvelope } from "react-icons/fa";
+import { Code2 } from "lucide-react";
+const icons = {
+  Python: SiPython,
+  C: SiC,
+  PHP: SiPhp,
+  MySQL: SiMysql,
+  Java: FaJava,
+  Flask: SiFlask,
+  Laravel: SiLaravel,
+  Docker: SiDocker,
+  Git: SiGit,
+  Streamlit: SiStreamlit,
+  Grafana: SiGrafana,
+  MQTT: SiMqtt,
+  HTML: SiHtml5,
+  CSS: SiCss,
+  Ollama: SiOllama,
+};
 const Map = dynamic(() => import("./components/Map"), { ssr: false });
 const socials = [
   ["GitHub", github, FaGithub],
   ["LinkedIn", linkedin, FaLinkedin],
+  ["Email", "mailto:" + email, FaEnvelope],
   ["Instagram", "https://www.instagram.com/adam__frt_/", FaInstagram],
   ["WhatsApp", "https://wa.me/212696215160", FaWhatsapp],
 ];
@@ -132,7 +168,7 @@ function Education() {
 function Resume({ dialog }) {
   const l = useLang();
   return (
-    <dialog ref={dialog} aria-label="CV">
+    <dialog data-lenis-prevent="" ref={dialog} aria-label="CV">
       <div className="row sticky">
         <h3>Adam Fartout</h3>
         <button
@@ -219,7 +255,23 @@ function Gallery() {
 function Contact() {
   const l = useLang(),
     [copied, set] = useState(false),
-    [showMap, show] = useState(false);
+    [write, show] = useState(false);
+  const bounds = useRef(null),
+    city = useRef(null);
+  const [loadMap, load] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          load(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "400px" },
+    );
+    observer.observe(city.current);
+    return () => observer.disconnect();
+  }, []);
   function send(e) {
     e.preventDefault();
     const d = new FormData(e.currentTarget);
@@ -243,8 +295,15 @@ function Contact() {
   }
   return (
     <section className="split" id="contact">
+      <div className="city" ref={city}>
+        {loadMap && <Map />}
+      </div>
       <div>
-        <Heading n="08" title={l ? "Contact" : "Get in touch"} />
+        <h2>
+          {l ? "Créons" : "Let’s build"}
+          <br />
+          <em>{l ? "un projet ensemble." : "something great."}</em>
+        </h2>
         <p>
           {l
             ? "Une proposition de stage, une idée de projet ou une question ?"
@@ -256,61 +315,86 @@ function Contact() {
             {copied ? <Check /> : <Copy />}
           </button>
         </div>
-        <div className="social">
-          {socials.map(([name, url, Icon]) => (
-            <a
+        <span className="location">
+          <MapPin />
+          Casablanca, {l ? "Maroc" : "Morocco"}
+        </span>
+        <div className="actions">
+          <button className="btn" onClick={() => show(!write)}>
+            {write
+              ? l
+                ? "Réseaux"
+                : "Social links"
+              : l
+                ? "Écrire un message"
+                : "Write a message"}{" "}
+            <ArrowUpRight />
+          </button>
+        </div>
+      </div>
+      {!write ? (
+        <div ref={bounds} className="orbit">
+          {socials.map(([name, url, Icon], i) => (
+            <motion.a
+              href={url}
               key={name}
               aria-label={name}
               target="_blank"
               rel="noreferrer"
-              href={url}
+              drag
+              dragMomentum={false}
+              dragConstraints={bounds}
+              dragElastic={0.12}
+              style={{
+                left: [17, 60, 42, 78, 28][i] + "%",
+                top: [23, 9, 45, 60, 76][i] + "%",
+              }}
+              initial={{ opacity: 0, scale: 0 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              transition={{ type: "spring", stiffness: 215, damping: 16 }}
+              whileHover={{ scale: 1.22, rotate: i % 2 ? 12 : -12 }}
+              whileDrag={{ scale: 1.14 }}
             >
               <Icon />
-            </a>
+            </motion.a>
           ))}
+          <small>{l ? "Déplacer ou ouvrir" : "Drag or open"}</small>
         </div>
-        <button
-          className="location"
-          onClick={() => show(!showMap)}
-          aria-expanded={showMap}
-        >
-          <MapPin /> Casablanca, {l ? "Maroc" : "Morocco"} {showMap ? "−" : "+"}
-        </button>
-        {showMap && <Map />}
-      </div>
-      <form onSubmit={send}>
-        <label>
-          {l ? "Nom" : "Name"}
-          <input required maxLength={70} autoComplete="name" name="name" />
-        </label>
-        <label>
-          Email
-          <input
-            type="email"
-            required
-            maxLength={120}
-            autoComplete="email"
-            name="email"
-          />
-        </label>
-        <label>
-          Message
-          <textarea name="message" required maxLength={800} rows={4} />
-        </label>
-        <div className="actions">
-          <button className="btn" type="submit" value="email">
-            Email <ArrowUpRight />
-          </button>
-          <button className="btn outline" type="submit" value="wa">
-            WhatsApp <FaWhatsapp />
-          </button>
-        </div>
-        <p className="hint">
-          {l
-            ? "Le message s’ouvre dans l’application choisie. Confirme l’envoi depuis celle-ci."
-            : "Review and send your message in the app you choose."}
-        </p>
-      </form>
+      ) : (
+        <form onSubmit={send}>
+          <label>
+            {l ? "Nom" : "Name"}
+            <input required maxLength={70} autoComplete="name" name="name" />
+          </label>
+          <label>
+            Email
+            <input
+              type="email"
+              required
+              maxLength={120}
+              autoComplete="email"
+              name="email"
+            />
+          </label>
+          <label>
+            Message
+            <textarea name="message" required maxLength={800} rows={4} />
+          </label>
+          <div className="actions">
+            <button className="btn" type="submit" value="email">
+              Email <ArrowUpRight />
+            </button>
+            <button className="btn outline" type="submit" value="wa">
+              WhatsApp <FaWhatsapp />
+            </button>
+          </div>
+          <p className="hint">
+            {l
+              ? "Le message s’ouvre dans l’application choisie. Confirme l’envoi depuis celle-ci."
+              : "Review and send your message in the app you choose."}
+          </p>
+        </form>
+      )}
     </section>
   );
 }
@@ -318,103 +402,57 @@ export default function Home() {
   const l = useLang(),
     t = (en, fr) => (l ? fr : en),
     dialog = useRef(null);
-  const [pause, stop] = useState(false);
   return (
     <main id="main">
       <CustomCursor />
-      <div className="intro" aria-hidden="true">
-        <Mark />
-      </div>
+      <Hero />
       <div className="wrap">
-        <div id="hero">
-          <div className="heroGrid">
-            <div className="lead">
-              <small className="available">
-                <i />
-                {t(
-                  "Open to internship inquiries",
-                  "Propositions de stage bienvenues",
-                )}
-              </small>
-              <h1>
-                Adam
-                <br />
-                Fartout<span>.</span>
-              </h1>
-              <p>
-                {t("Engineering student in", "Élève ingénieur en")}{" "}
-                <strong>
-                  {t(
-                    "Digital Transformation & AI",
-                    "transformation digitale et IA",
-                  )}
-                </strong>{" "}
-                {t("at ENSA Al Hoceima.", "à l’ENSA Al Hoceima.")}
-              </p>
-              <div className="actions">
-                <a className="btn" href="#projects">
-                  {t("View projects", "Mes projets")} <ArrowDown />
-                </a>
-                <a
-                  className="btn outline"
-                  href={asset(l ? "resume.pdf" : "resume-en.pdf")}
-                  download
-                >
-                  {t("Résumé", "Mon CV")} <Download />
-                </a>
-              </div>
-            </div>
-            <Hero3D paused={pause} />
-          </div>
-          <div className="heroFoot">
-            <a href="#about">
-              <ArrowDown />
-              {t("Scroll to explore", "Découvrir")}
-            </a>
-            <span>
-              <MapPin />
-              Casablanca, {t("Morocco", "Maroc")}
-            </span>
-            <button
-              className="motion"
-              aria-label={pause ? t("Play", "Lire") : t("Pause", "Pause")}
-              onClick={() => stop(!pause)}
-            >
-              {pause ? <Play /> : <Pause />}
-            </button>
-          </div>
-        </div>
+        {" "}
         <Resume dialog={dialog} />
-        <section id="about" className="split">
+        <section id="about">
           <div>
             <Heading n="01" title={t("About me", "Mon profil")} />
-            <Stats />
           </div>
           <div>
             <p className="large">
+              {l
+                ? "À l’ENSA Al Hoceima, j’étudie la "
+                : "At ENSA Al Hoceima, I study "}
+              <strong>
+                {t(
+                  "digital transformation and AI",
+                  "transformation digitale et l’IA",
+                )}
+              </strong>
               {t(
-                "I build software that helps people make sense of data, from a single film search to thousands of sensor readings.",
-                "Je développe des logiciels qui rendent les données plus faciles à comprendre, de la recherche d’un film à l’analyse de mesures industrielles.",
+                ". I build software that turns ",
+                ". Je crée des logiciels qui transforment les ",
+              )}
+              <em>{t("sensor readings", "mesures des capteurs")}</em>
+              {t(
+                " into answers people can use.",
+                " en réponses utiles sur le terrain.",
               )}
             </p>
-            <p>
-              {t(
-                "I grew up in Casablanca and now study in Al Hoceima. I’m interested in how data moves from a device to a database and how a local AI model can turn those readings into useful answers.",
-                "Originaire de Casablanca, j’étudie à Al Hoceima. Je m’intéresse au chemin des données, du capteur à la base de données, et à la façon dont un modèle d’IA local peut les interpréter.",
-              )}
-            </p>
-            <button
-              className="textLink"
-              onClick={() => dialog.current.showModal()}
-            >
-              {t("Explore my résumé", "Consulter mon CV")} <ArrowUpRight />
-            </button>
+            <div className="actions">
+              <a className="textLink" href="#experience">
+                {t("View experience", "Voir mon expérience")} ↓
+              </a>{" "}
+              <button
+                className="textLink"
+                onClick={() => dialog.current.showModal()}
+              >
+                {t("Explore my résumé", "Consulter mon CV")} <ArrowUpRight />
+              </button>
+            </div>
+            <Stats />
           </div>
         </section>
+        <Story />
         <section id="projects">
           <Heading
             n="02"
-            title={t("Selected projects", "Projets sélectionnés")}
+            title={t("Featured projects", "Projets sélectionnés")}
           />
           <Projects />
         </section>
@@ -423,15 +461,21 @@ export default function Home() {
           <Timeline />
         </section>
         <section id="skills">
-          <Heading n="04" title={t("Technical skills", "Compétences")} />
+          <Heading n="04" title={t("My arsenal", "Compétences")} />
           <div className="skillGrid">
             {skills.map((g) => (
               <div className="skill" key={g[0]}>
                 <h3>{g[l]}</h3>
-                <div className="tags">
-                  {g[2].map((a) => (
-                    <span key={a}>{a}</span>
-                  ))}
+                <div className="tech">
+                  {g[2].map((a) => {
+                    const Icon = icons[a] || Code2;
+                    return (
+                      <span key={a}>
+                        <Icon />
+                        {a}
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
             ))}

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { motion, AnimatePresence, useSpring } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -55,7 +56,32 @@ function Preview({ p }) {
 }
 export default function Projects() {
   const l = useLang(),
-    [active, set] = useState(0);
+    [active, set] = useState(0),
+    [preview, show] = useState(null);
+  const x = useSpring(0, { stiffness: 350, damping: 34 }),
+    y = useSpring(0, { stiffness: 350, damping: 34 });
+  function follow(e, p) {
+    if (
+      e.pointerType !== "mouse" ||
+      innerWidth < 900 ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const title = e.currentTarget.querySelector("h3").getBoundingClientRect();
+    const left = Math.min(
+      innerWidth - 340,
+      title.right + 10 + e.clientX * 0.045,
+    );
+    const top = Math.max(15, Math.min(innerHeight - 220, e.clientY - 84));
+    if (preview === null) {
+      x.jump(left);
+      y.jump(top);
+    } else {
+      x.set(left);
+      y.set(top);
+    }
+    show(p);
+  }
   return (
     <>
       <div className="filters">
@@ -65,31 +91,60 @@ export default function Projects() {
           </button>
         ))}
       </div>
-      <div className="cards">
-        {projects
-          .filter((p) => !active || p.category === active)
-          .map((p) => (
-            <Link
-              className="card"
-              key={p.slug}
-              href={"/projects/" + p.slug + "/"}
-            >
-              <Preview p={p} />
-              <div className="info">
-                <div className="row">
-                  <h3>{p.name}</h3>
-                  <ArrowUpRight />
-                </div>
-                <p>{p.summary[l]}</p>
-                <div className="tags">
-                  {p.stack.slice(0, 4).map((a) => (
-                    <span key={a}>{a}</span>
-                  ))}
-                </div>
-              </div>
-            </Link>
-          ))}
+      <div className="projectRows" onPointerLeave={() => show(null)}>
+        <AnimatePresence initial={false} mode="popLayout">
+          {projects.map(
+            (p, i) =>
+              (!active || p.category === active) && (
+                <motion.div
+                  layout="position"
+                  key={p.slug}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -14 }}
+                  transition={{ duration: 0.24 }}
+                >
+                  <Link
+                    href={"/projects/" + p.slug + "/"}
+                    className="projectLink"
+                    onPointerMove={(e) => follow(e, p)}
+                    onPointerLeave={() => show(null)}
+                    onClick={() => show(null)}
+                  >
+                    <small>0{i + 1}</small>
+                    <div>
+                      <h3>{p.name}</h3>
+                      <p>{p.summary[l]}</p>
+                    </div>
+                    <div className="tags">
+                      {p.stack.slice(0, 4).map((tag) => (
+                        <span key={tag}>{tag}</span>
+                      ))}
+                    </div>
+                    <ArrowUpRight />
+                    <div className="mobilePreview">
+                      <Preview p={p} />
+                    </div>
+                  </Link>
+                </motion.div>
+              ),
+          )}
+        </AnimatePresence>
       </div>
+      <AnimatePresence>
+        {preview && (
+          <motion.div
+            aria-hidden="true"
+            className="floatingPreview"
+            style={{ x, y }}
+            initial={{ scale: 0.7, opacity: 0, rotate: -5 }}
+            animate={{ scale: 1, opacity: 1, rotate: 3 }}
+            exit={{ scale: 0.7, opacity: 0 }}
+          >
+            <Preview p={preview} />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
