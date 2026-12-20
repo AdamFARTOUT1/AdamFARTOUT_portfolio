@@ -1,168 +1,133 @@
 "use client";
-
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-
-const NAV_ITEMS = [
-  { label: "Home", href: "#hero", icon: "⌂" },
-  { label: "About", href: "#about", icon: "◉" },
-  { label: "Journey", href: "#journey", icon: "◈" },
-  { label: "Projects", href: "#projects", icon: "◆" },
-  { label: "Skills", href: "#skills", icon: "⬡" },
-  { label: "Contact", href: "#contact", icon: "✦" },
-];
-
-export default function Navbar() {
-  const [activeSection, setActiveSection] = useState("hero");
-  const [isVisible, setIsVisible] = useState(false);
-  const [hoveredIndex, setHoveredIndex] = useState(null);
-  const navRef = useRef(null);
-
-  // Delay navbar appearance for entrance animation
-  useEffect(() => {
-    const timer = setTimeout(() => setIsVisible(true), 1500);
-    return () => clearTimeout(timer);
-  }, []);
-
-  // IntersectionObserver to track which section is active
-  useEffect(() => {
-    const sectionIds = NAV_ITEMS.map((item) => item.href.replace("#", ""));
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      },
-      { threshold: 0.3 }
-    );
-
-    sectionIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  const handleClick = (e, href) => {
-    e.preventDefault();
-    const target = document.querySelector(href);
-    if (target) {
-      // Use Lenis for smooth scrolling if available
-      if (window.__lenis) {
-        window.__lenis.scrollTo(target, { 
-          offset: 0, 
-          duration: 1.8, 
-          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) // Buttery smooth easing
-        });
-      } else {
-        target.scrollIntoView({ behavior: "smooth" });
-      }
-    }
-  };
-
+import { createContext, useContext, useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import { Moon, Sun, Menu, X, ArrowUpRight } from "lucide-react";
+const Locale = createContext(0);
+export const useLang = () => useContext(Locale);
+export function Mark() {
   return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.nav
-          ref={navRef}
-          initial={{ y: 100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 100, opacity: 0 }}
-          transition={{
-            type: "spring",
-            stiffness: 200,
-            damping: 25,
-            mass: 1,
-          }}
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50"
-          role="navigation"
-          aria-label="Main navigation"
-        >
-          <div className="nav-dock rounded-full px-2 py-2 flex items-center gap-1">
-            {NAV_ITEMS.map((item, index) => {
-              const isActive = activeSection === item.href.replace("#", "");
-              const isHovered = hoveredIndex === index;
-
-              // Calculate scale for dock magnification effect
-              let scale = 1;
-              if (hoveredIndex !== null) {
-                const distance = Math.abs(index - hoveredIndex);
-                if (distance === 0) scale = 1.25;
-                else if (distance === 1) scale = 1.1;
-                else scale = 1;
-              }
-
-              return (
-                <motion.a
-                  key={item.label}
-                  href={item.href}
-                  onClick={(e) => handleClick(e, item.href)}
-                  onMouseEnter={() => setHoveredIndex(index)}
-                  onMouseLeave={() => setHoveredIndex(null)}
-                  animate={{ scale }}
-                  transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                  className={`
-                    relative flex items-center justify-center
-                    rounded-full transition-colors duration-300 cursor-pointer
-                    ${isActive
-                      ? "bg-accent/15 text-accent"
-                      : "text-secondary hover:text-foreground"
-                    }
-                  `}
-                  style={{ width: 48, height: 48 }}
-                  aria-label={item.label}
-                  aria-current={isActive ? "page" : undefined}
-                >
-                  {/* Active indicator dot */}
-                  {isActive && (
-                    <motion.div
-                      layoutId="nav-active-dot"
-                      className="absolute -top-1 w-1 h-1 rounded-full bg-accent"
-                      transition={{
-                        type: "spring",
-                        stiffness: 300,
-                        damping: 25,
-                      }}
-                    />
-                  )}
-
-                  {/* Icon */}
-                  <span className="text-lg select-none" aria-hidden="true">
-                    {item.icon}
-                  </span>
-
-                  {/* Tooltip on hover */}
-                  <AnimatePresence>
-                    {isHovered && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 8, scale: 0.9 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 8, scale: 0.9 }}
-                        transition={{ duration: 0.15 }}
-                        className="absolute -top-10 px-3 py-1.5 rounded-lg
-                          bg-card border border-border text-xs font-medium
-                          text-foreground whitespace-nowrap pointer-events-none"
-                        style={{ fontSize: "11px", letterSpacing: "0.05em" }}
-                      >
-                        {item.label}
-                        {/* Tooltip arrow */}
-                        <div
-                          className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-2 h-2
-                            bg-card border-r border-b border-border rotate-45"
-                        />
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.a>
-              );
-            })}
+    <svg aria-hidden="true" viewBox="0 0 92 57" width="48" fill="currentColor">
+      <path d="M1 56 33 1h13l7 55H39l-1-10H24l7-12h6l-2-13-20 35zM55 1h35l-7 13H56zm2 23h22l-7 12H60z" />
+    </svg>
+  );
+}
+const links = [
+  ["about", "About", "Profil"],
+  ["projects", "Projects", "Projets"],
+  ["experience", "Experience", "Parcours"],
+  ["skills", "Skills", "Compétences"],
+  ["beyond", "Beyond code", "Vie associative"],
+  ["ask", "Ask Adam", "Ask Adam"],
+];
+export default function Navbar({ children }) {
+  const [lang, language] = useState(0),
+    [light, theme] = useState(false),
+    [menu, toggle] = useState(false);
+  const progress = useRef(null);
+  useEffect(() => {
+    const sync = () => {
+      progress.current.style.transform =
+        "scaleX(" +
+        Math.min(
+          1,
+          scrollY /
+            Math.max(1, document.documentElement.scrollHeight - innerHeight),
+        ) +
+        ")";
+    };
+    const close = (e) => {
+      if (e.key === "Escape") toggle(false);
+    };
+    const frame = requestAnimationFrame(() => {
+      try {
+        language(Number(localStorage.lang === "fr"));
+        theme(localStorage.theme === "light");
+      } catch {}
+      sync();
+    });
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("keydown", close);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("keydown", close);
+    };
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = lang ? "fr" : "en";
+    document.documentElement.dataset.theme = light ? "light" : "dark";
+  }, [lang, light]);
+  const t = (en, fr) => (lang ? fr : en);
+  return (
+    <Locale.Provider value={lang}>
+      <a className="skip" href="#main">
+        {t("Skip to content", "Aller au contenu")}
+      </a>
+      <header>
+        <div className="wrap top">
+          <Link
+            className="logo"
+            href="/#hero"
+            aria-label="Adam Fartout"
+            onClick={() => toggle(false)}
+          >
+            <Mark />
+          </Link>
+          <nav id="menu" className={menu ? "open" : ""}>
+            {links.map(([id, en, fr]) => (
+              <Link key={id} href={"/#" + id} onClick={() => toggle(false)}>
+                {t(en, fr)}
+              </Link>
+            ))}
+          </nav>
+          <div className="controls">
+            <button
+              aria-label={t("Français", "English")}
+              onClick={() => {
+                language(1 - lang);
+                try {
+                  localStorage.lang = lang ? "en" : "fr";
+                } catch {}
+              }}
+            >
+              {t("FR", "EN")}
+            </button>
+            <button
+              aria-label={t("Change theme", "Changer de thème")}
+              onClick={() => {
+                theme(!light);
+                try {
+                  localStorage.theme = light ? "dark" : "light";
+                } catch {}
+              }}
+            >
+              {light ? <Moon /> : <Sun />}
+            </button>
+            <Link
+              className="smallBtn"
+              href="/#contact"
+              onClick={() => toggle(false)}
+            >
+              Contact <ArrowUpRight />
+            </Link>
+            <button
+              className="hamburger"
+              aria-controls="menu"
+              aria-expanded={menu}
+              aria-label="Menu"
+              onClick={() => toggle(!menu)}
+            >
+              {menu ? <X /> : <Menu />}
+            </button>
           </div>
-        </motion.nav>
-      )}
-    </AnimatePresence>
+        </div>
+        <div className="progress" ref={progress} />
+      </header>
+      {children}
+      <footer className="wrap">
+        <span>© 2026 Adam Fartout</span>
+        <Link href="/#hero">{t("Back to top", "Retour en haut")} ↑</Link>
+      </footer>
+    </Locale.Provider>
   );
 }

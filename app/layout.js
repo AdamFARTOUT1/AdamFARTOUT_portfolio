@@ -1,51 +1,24 @@
-import { Inter, Outfit, JetBrains_Mono } from "next/font/google";
+import "@fontsource-variable/outfit";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
+import Navbar from "./components/Navbar";
 
 export const metadata = {
-  title: "Adam Fartout — Digital Transformation & AI Engineer",
-  description:
-    "Portfolio of Adam Fartout, a Digital Transformation & AI Engineering student passionate about intelligent software, cloud computing, and workflow optimization.",
-  keywords: [
-    "Adam Fartout",
-    "Portfolio",
-    "AI Engineer",
-    "Digital Transformation",
-    "Full Stack Developer",
-  ],
-  authors: [{ name: "Adam Fartout" }],
-  openGraph: {
-    title: "Adam Fartout — Digital Transformation & AI Engineer",
-    description:
-      "Explore the work, journey, and skills of Adam Fartout — building intelligent software with intent.",
-    type: "website",
+  title: {
+    default: "Adam Fartout — Digital Transformation & AI · ENSAH",
+    template: "%s — Adam Fartout",
   },
+  description:
+    "Adam Fartout, engineering student at ENSA Al Hoceima, Morocco. Explore AI, IoT and software projects, experience at N+ONE Datacenters and student leadership.",
+  authors: [{ name: "Adam Fartout" }],
 };
-
 export default function RootLayout({ children }) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${outfit.variable} ${jetbrainsMono.variable} antialiased`}
-    >
-      <body>{children}</body>
+    <html lang="en">
+      <body>
+        <Navbar>{children}</Navbar>
+      </body>
     </html>
   );
 }
