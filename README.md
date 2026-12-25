@@ -12,12 +12,12 @@ Edit projects, roles, links and skill groups in `app/data.js`. Both languages do
 
 Build with `NEXT_PUBLIC_BASE_PATH=/AdamFARTOUT_portfolio npm run build -- --webpack` and publish the contents of `out/`, including an empty `.nojekyll`, at the root of the `gh-pages` branch. The source stays on `main`.
 
-## Atlas City
+## Atlas Ride
 
-On the homepage, select Game Mode or the scan target over the glasses. Recruiter Mode jumps straight to the portfolio. Mouse movement gently pans the playing video. Drag horizontally or scroll to scrub. The video can be paused and respects reduced motion. For accurate video scrubbing, serve the MP4 with byte-range support, as on GitHub Pages.
+Scroll through the film into Atlas Ride. The video plays continuously during the zoom. The nine stops can also be reached with the route dots and arrows. Recruiter mode opens the long-form portfolio. The video can be paused and respects reduced motion.
 
-In the city, move with WASD, arrow keys, the touch joystick or clicks. Press E near a landmark or choose its label to visit. Escape closes the current panel, then the game. The trophy button shows progress and hints. Sound is opt-in. Achievements are stored locally in the browser under `atlas`. If WebGL is unavailable, the destination menu still opens the same content.
+Scroll from a chase camera into first person. Alternate left and right stops along the coast, steer with A/D, and press E or use the stop action to explore. Drag sideways to look around. Gyro is optional on supported phones using a secure context. Escape closes the current panel. The trophy button shows progress and hints. Sound is opt-in. Achievements are stored locally in the browser under `atlas`. If WebGL is unavailable, the destination menu still opens the same content.
 
 In the arena, serve or jump with Space and move with left and right. On a touchscreen, tap a position or use the controls below the court. The first player to three points wins.
 
-City geometry and movement live in `app/game/city.js`. The shared skill tree uses the stack entries in `app/data.js`. Run `npm run lint` before publishing changes.
+Road geometry and camera movement live in `app/game/road.js`. The shared skill tree uses the stack entries in `app/data.js`. Run `npm run lint` before publishing changes.

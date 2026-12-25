@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { useCallback, useState, useRef, useEffect } from "react";
 import dynamic from "next/dynamic";
 import {
   ArrowUpRight,
@@ -395,14 +395,56 @@ function Contact() {
     </section>
   );
 }
+const Game = dynamic(() => import("./game/Game"), { ssr: false });
 export default function Home() {
+  const [destination, setDestination] = useState("hero");
+  const recruiter = !["hero", "atlas"].includes(destination);
+  const switchMode = useCallback((id) => {
+    history.pushState(null, "", "#" + id);
+    setDestination(id);
+  }, []);
+  useEffect(() => {
+    const sync = () => setDestination(location.hash.slice(1) || "hero");
+    const frame = requestAnimationFrame(sync);
+    window.addEventListener("popstate", sync);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("popstate", sync);
+    };
+  }, []);
+  useEffect(() => {
+    if (destination === "hero") return;
+    const frame = requestAnimationFrame(() =>
+      document.getElementById(destination)?.scrollIntoView({ block: "start" }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [destination]);
+  return (
+    <main id="main" className={recruiter ? "classic" : "journey"}>
+      <Hero recruiter={recruiter} switchMode={switchMode} />
+      {recruiter ? (
+        <>
+          <button className="returnCity" onClick={() => switchMode("atlas")}>
+            ← Atlas Ride
+          </button>
+          <Classic />
+        </>
+      ) : (
+        <div id="atlas">
+          <Game exit={switchMode} />
+        </div>
+      )}
+    </main>
+  );
+}
+function Classic() {
   const l = useLang(),
     t = (en, fr) => (l ? fr : en),
     dialog = useRef(null);
   return (
-    <main id="main">
+    <>
       <CustomCursor />
-      <Hero />
+
       <div className="wrap">
         {" "}
         <Resume dialog={dialog} />
@@ -543,6 +585,6 @@ export default function Home() {
           <Contact />
         </div>
       </div>
-    </main>
+    </>
   );
 }

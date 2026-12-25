@@ -1425,15 +1425,15 @@ footer.wrap {
   }
 }
 
-/* A short travel distance holds each section, without locking wheel or touch input. */
+/* Keep each section in place for roughly a third of a screen of scrolling. */
 @media (prefers-reduced-motion: no-preference) {
   .sectionHold::after {
     content: "";
     display: block;
-    height: clamp(48px, 9svh, 94px);
+    height: clamp(220px, 36svh, 420px);
   }
   #main .sectionHold > section {
     position: sticky;
-    top: clamp(0px, 3svh, 32px);
+    top: 0;
   }
 }

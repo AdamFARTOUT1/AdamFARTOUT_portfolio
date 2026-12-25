@@ -125,115 +125,6 @@
     translate: -50% 0;
   }
 }
-.reel .dust {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.lensTarget {
-  position: absolute;
-  left: var(--lens-x);
-  top: var(--lens-y);
-  transform: translate(-50%, -50%);
-  width: clamp(116px, 16vw, 320px);
-  height: clamp(58px, 12vh, 126px);
-  display: grid;
-  place-items: center;
-  z-index: 2;
-  color: #ffda72;
-  touch-action: manipulation;
-}
-.lensTarget[hidden] {
-  display: none;
-}
-.lensTarget svg {
-  width: 75%;
-  height: 100%;
-  stroke-width: 0.6;
-  filter: drop-shadow(0 1px 3px #000);
-  opacity: 0.23;
-  transition: 0.25s;
-}
-.lensTarget span {
-  position: absolute;
-  top: 95%;
-  font: 12px var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  opacity: 0;
-  background: #080e19c9;
-  border-radius: 20px;
-  padding: 4px 12px;
-}
-.lensTarget:is(:hover, :focus-visible) :is(svg, span) {
-  opacity: 1;
-}
-.reel.scan .heroText,
-.reel.scan .lensTarget {
-  opacity: 0;
-  pointer-events: none;
-}
-.scanner,
-.loadingCity {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 14px;
-  background: #071121;
-  color: #ffcf6f;
-  font: 600 13px var(--mono);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-.scanner {
-  animation: scanIn 1.15s both;
-}
-.scanner svg {
-  width: 104px;
-  height: 104px;
-  stroke-width: 0.7;
-}
-.scanner:after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  background: #62efff;
-  box-shadow: 0 0 30px 11px #35bded80;
-  animation: sweep 1s both;
-}
-@keyframes sweep {
-  from {
-    top: 0;
-  }
-  to {
-    top: 100%;
-  }
-}
-@keyframes scanIn {
-  from {
-    background: #06112000;
-    opacity: 0;
-  }
-  45% {
-    background: #06112055;
-    opacity: 1;
-  }
-  to {
-    background: #061120;
-  }
-}
-html:has(.atlas[open]),
-body:has(.atlas[open]),
-html:has(.reel.scan) {
-  overflow: hidden;
-  overscroll-behavior: none;
-}
 @media (max-width: 760px) {
   .reel .heroText h1 {
     font-size: min(18vw, 10svh);
@@ -265,13 +156,6 @@ html:has(.reel.scan) {
     padding: 10px 14px;
     min-height: 44px;
     gap: 7px;
-  }
-  .lensTarget {
-    top: 30%;
-    width: 38vw;
-  }
-  .lensTarget svg {
-    opacity: 0.4;
   }
 }
 @media (max-height: 560px) {
@@ -400,7 +284,8 @@ html:has(.reel.scan) {
   gap: 3px;
 }
 /* Atlas City */
-dialog.atlas {
+.atlas,
+dialog.atlasDetails {
   --gold: #ffd071;
   --text: #f8f6ee;
   --muted: #b8c8df;
@@ -421,7 +306,7 @@ dialog.atlas {
   overflow: hidden;
   overscroll-behavior: none;
 }
-.atlas::backdrop {
+.atlasDetails::backdrop {
   background: #050b18;
 }
 .gameBase,
@@ -836,5 +721,577 @@ dialog.atlas {
   .cvHint {
     opacity: 1;
     translate: -50% 0;
+  }
+}
+
+/* The film feeds directly into one continuous scroll track. */
+body:has(.journey) :is(.dock, .love, footer.wrap),
+body:has(.atlasDetails[open]) .tools {
+  display: none;
+}
+#hero.reel video {
+  filter: none;
+  will-change: transform, opacity;
+}
+#hero.reel .frame {
+  background: #071327;
+}
+.tourCue,
+.tourCue > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.tourCue {
+  margin-top: 32px;
+  gap: 26px;
+  font: 500 13px var(--mono);
+  color: #ffdb80;
+  opacity: calc(1 - var(--scatter) * 2);
+}
+.tourCue button {
+  color: #ddd;
+  font-size: 12px;
+}
+.returnCity {
+  position: fixed;
+  top: 23px;
+  left: 3vw;
+  background: #101a31;
+  color: white;
+  border-radius: 30px;
+  padding: 12px;
+  z-index: 41;
+}
+.classic:has(.reel:hover) .returnCity {
+  display: none;
+}
+#atlas {
+  height: 740svh;
+  background: #071327;
+  scroll-margin-top: -72px;
+}
+#atlas .atlas {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  --side: clamp(285px, 26vw, 410px);
+  background: radial-gradient(ellipse at 70% 45%, #213e69, #071327 76%);
+}
+.atlas .cityView {
+  left: var(--side);
+  background: none;
+  translate: var(--look, 0) 0;
+  transition: translate 0.35s ease-out;
+  overflow: visible;
+}
+.atlas .world {
+  inset: 9% 2% 11%;
+}
+.atlas .world:after {
+  display: none;
+}
+.atlas .world canvas {
+  touch-action: pan-y pinch-zoom;
+}
+.atlas .hud {
+  right: calc(5vw + 100px);
+  top: 22px;
+}
+.atlas .moonEgg {
+  top: 21px;
+}
+.atlas .gameBar {
+  bottom: 3%;
+  left: calc(var(--side) + 3vw);
+}
+.atlas .interact {
+  bottom: 8%;
+}
+.tour {
+  position: absolute;
+  left: 3vw;
+  width: calc(var(--side) - 4vw);
+  top: 15%;
+  bottom: 5%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  gap: clamp(16px, 4vh, 48px);
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.identity strong {
+  font: 650 18px var(--display);
+}
+.tour small {
+  display: block;
+  font: 600 11px var(--mono);
+  letter-spacing: 2px;
+  color: #ffd071;
+}
+.identity small {
+  margin-top: 6px;
+  color: #8cdaed;
+  letter-spacing: 1px;
+}
+.miniAdam {
+  width: 70px;
+  border: 1px solid #599bb9;
+  border-radius: 16px;
+}
+.chapter h2 {
+  font: 750 clamp(33px, 3.5vw, 64px)/1 var(--display);
+  letter-spacing: -0.045em;
+  margin: 12px 0 18px;
+  text-transform: none;
+}
+.chapter p {
+  font: 400 clamp(14px, 1.14vw, 18px)/1.6 var(--body, sans-serif);
+  color: #c3d3eb;
+  min-height: 7.8em;
+  margin: 0 0 18px;
+}
+.chapter button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: #ffd071;
+  color: #0d1b32;
+  font: 650 14px var(--display);
+  padding: 13px 19px;
+  border-radius: 30px;
+}
+.route {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.route button {
+  height: 36px;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: #ffe4ae;
+}
+.route button:disabled {
+  opacity: 0.25;
+}
+.route button:empty:after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #58809d;
+}
+.route button:is([aria-current], :hover):empty:after {
+  background: #ffd071;
+  box-shadow: 0 0 12px #ffd071;
+  width: 12px;
+  height: 12px;
+}
+.quickRead {
+  font: 500 12px var(--mono);
+  color: #b6cde2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chapter {
+    animation: arrive 0.4s ease-out;
+  }
+  .pixelHead,
+  .tourCue a svg {
+    animation: bob 2s infinite ease-in-out;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@media (max-height: 690px) {
+  .identity {
+    display: none;
+  }
+  .tour {
+    gap: 12px;
+  }
+  .chapter p {
+    min-height: 0;
+  }
+}
+@media (max-width: 900px) {
+  .atlas .gameBar p {
+    display: none;
+  }
+  .atlas .gameBar {
+    justify-content: end;
+  }
+  .atlas .moonEgg {
+    display: none;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .tourCue {
+    flex-direction: column;
+    gap: 15px;
+    font-size: 12px;
+  }
+  .atlas .cityView {
+    inset: 9% 0 33%;
+  }
+  .atlas .world {
+    inset: 0 0 7%;
+  }
+  .atlas .hud {
+    top: 20px;
+    right: 118px;
+  }
+  .atlas .hud strong {
+    font-size: 18px;
+  }
+  .atlas .hud button {
+    padding: 7px;
+    min-height: 33px;
+  }
+  .atlas .hud small,
+  .atlas .interact,
+  .atlas .gameBar,
+  .identity > div {
+    display: none;
+  }
+  .atlas .joystick {
+    width: 58px;
+    height: 58px;
+    bottom: 0;
+  }
+  .atlas .joystick i {
+    width: 24px;
+    height: 24px;
+  }
+  .tour {
+    top: 68%;
+    inset-inline: 5%;
+    bottom: 1%;
+    width: auto;
+    gap: 4px;
+    justify-content: flex-start;
+  }
+  .identity {
+    display: block;
+    position: absolute;
+    right: 0;
+    top: 0;
+  }
+  .miniAdam {
+    width: 44px;
+  }
+  .chapter {
+    width: 100%;
+  }
+  .chapter h2 {
+    font-size: clamp(20px, 3.3svh, 32px);
+    margin: 5px 0 10px;
+  }
+  .chapter p {
+    font-size: clamp(12px, 1.65svh, 16px);
+    line-height: 1.35;
+    min-height: 0;
+    margin-bottom: 10px;
+  }
+  .chapter button {
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+  .quickRead {
+    position: absolute;
+    right: 0;
+    bottom: 49px;
+    font-size: 10px;
+  }
+  .route {
+    margin-top: auto;
+  }
+  .atlas .pin {
+    font-size: 10px;
+    padding: 4px 6px;
+    min-height: 26px;
+  }
+}
+@media (max-height: 520px) {
+  .tour {
+    top: 17%;
+    gap: 6px;
+    bottom: 1%;
+  }
+  .chapter h2 {
+    font-size: 24px;
+    margin: 4px 0;
+  }
+  .chapter p {
+    font-size: 12px;
+    line-height: 1.3;
+    margin-bottom: 5px;
+  }
+  .chapter button {
+    padding: 6px 10px;
+  }
+  .atlas .hud {
+    top: 5px;
+  }
+  .atlas .gameBar,
+  .atlas .interact,
+  .quickRead {
+    display: none;
+  }
+}
+
+.atlas .radar {
+  position: absolute;
+  top: 11%;
+  right: 4%;
+  width: 96px;
+  border-radius: 12px;
+  background: #061228d9;
+  border: 1px solid #70bade66;
+  pointer-events: none;
+}
+.atlas .world {
+  mask-image:
+    linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent),
+    linear-gradient(transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect;
+}
+@media (max-width: 1080px) {
+  .atlas .radar {
+    display: none;
+  }
+}
+@media (min-width: 761px) {
+  .atlas .cityView:not(.offline) .pin:nth-of-type(-n + 3) {
+    translate: 0 -12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey #hero.reel {
+    height: 200svh;
+  }
+  .journey #atlas {
+    position: relative;
+    margin-top: -100svh;
+    background: transparent;
+  }
+  .journey #atlas .atlas {
+    opacity: 0;
+  }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .route {
+    padding-inline: 32px;
+  }
+  .atlas .radar {
+    display: block;
+    top: auto;
+    bottom: 0;
+    width: 68px;
+  }
+}
+@media (max-height: 720px) and (orientation: portrait) {
+  .quickRead {
+    display: none;
+  }
+  .chapter h2 {
+    margin-bottom: 5px;
+  }
+  .chapter p {
+    font-size: 11px;
+  }
+}
+
+.journey .heroText h1 {
+  filter: none;
+}
+body:has(.journey) :is(.tools, .filmTools) {
+  backdrop-filter: none;
+  background: #09101caa;
+}
+#atlas {
+  height: 1150svh;
+}
+.road,
+.road canvas,
+.road:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y pinch-zoom;
+}
+.road:after {
+  content: "";
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #071324b5, transparent 44%),
+    linear-gradient(#04132c66, transparent 22%, transparent 67%, #02081ce6);
+}
+.riding .tour {
+  top: auto;
+  bottom: 12%;
+  width: min(32vw, 395px);
+  gap: 16px;
+}
+.riding .chapter h2 {
+  font-size: clamp(36px, 4vw, 76px);
+  text-shadow: 0 3px 16px #04112760;
+}
+.riding .chapter p {
+  display: none;
+}
+.riding .route {
+  width: min(32vw, 345px);
+}
+.riding .route button:empty:after {
+  background: #ffffff85;
+}
+.riding .route button[aria-current]:after {
+  background: #ffcf69;
+}
+.riding .gameBar {
+  left: 3vw;
+}
+.riding .gameBar p {
+  font-size: 11px;
+}
+.riding .quickRead {
+  color: white;
+}
+.riding .moonEgg {
+  left: 44%;
+}
+.meter,
+.tilt {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 13px var(--mono);
+  color: white;
+  right: 3vw;
+  bottom: 14%;
+}
+.meter b {
+  font: 750 36px var(--display);
+}
+.meter span {
+  border-left: 1px solid #fff6;
+  padding-left: 14px;
+}
+.tilt {
+  top: 106px;
+  bottom: auto;
+}
+.tilt button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 22px;
+  padding: 10px 14px;
+  background: #06142dc7;
+  color: white;
+  border: 1px solid #fff3;
+}
+.tilt button[aria-pressed="true"] {
+  color: #ffce70;
+}
+.tilt p {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: 200px;
+  background: #091528ef;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+.noRoad {
+  position: absolute;
+  top: 26%;
+  left: 5%;
+}
+@media (orientation: portrait) {
+  .road:after {
+    background: linear-gradient(
+      #06163380,
+      transparent 30%,
+      transparent 56%,
+      #040c21f2 83%
+    );
+  }
+  .riding .tour {
+    top: auto;
+    bottom: 1%;
+    width: 90%;
+    gap: 5px;
+  }
+  .riding .chapter h2 {
+    font-size: clamp(24px, 3.5svh, 38px);
+    margin: 5px 0 10px;
+  }
+  .riding .route {
+    width: 100%;
+    padding: 0 36px;
+  }
+  .riding .quickRead {
+    bottom: 52px;
+  }
+  .meter {
+    bottom: 16%;
+    right: 5%;
+    font-size: 10px;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: 95px;
+  }
+  .meter b {
+    font-size: 22px;
+  }
+  .meter span {
+    border: 0;
+    padding: 0;
+  }
+  .tilt {
+    top: 10%;
+    right: 5%;
+  }
+  .riding .hud {
+    right: 118px;
+  }
+}
+@media (max-height: 540px) {
+  .tilt {
+    top: 62px;
+  }
+  .riding .tour {
+    gap: 0;
+    bottom: 4%;
+  }
+  .riding .chapter h2 {
+    font-size: 26px;
+  }
+  .meter {
+    font-size: 10px;
   }
 }

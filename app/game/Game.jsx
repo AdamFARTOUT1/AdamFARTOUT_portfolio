@@ -26,7 +26,8 @@ import {
 import { places } from "./places";
 import SkillTree from "./SkillTree";
 import Volley from "./Volley";
-import { city } from "./city";
+import Tour, { route } from "./Tour";
+import Ride from "./Ride";
 
 const badges = [
   ["First steps", "Premiers pas"],
@@ -204,111 +205,59 @@ function Place({ id, open, go, win }) {
     </>
   );
 }
-function CityView({ open, paused }) {
-  const l = useLang(),
-    host = useRef(null),
-    labels = useRef([]),
-    controls = useRef({ axis: [0, 0] });
-  const [near, nearby] = useState(-1),
-    [offline, fallback] = useState(false);
-  useEffect(() => {
-    controls.current.paused = paused;
-  }, [paused]);
-  useEffect(() => {
-    const c = controls.current;
-    c.open = open;
-    c.near = nearby;
-    let dispose;
-    const screen = matchMedia("(max-aspect-ratio: 9/10)");
-    function mount() {
-      dispose?.();
-      nearby(-1);
-      try {
-        dispose = city(
-          host.current,
-          labels.current,
-          c,
-          screen.matches,
-          matchMedia("(prefers-reduced-motion: reduce)").matches,
-        );
-      } catch {
-        fallback(true);
-      }
-    }
-    const id = requestAnimationFrame(mount);
-    screen.addEventListener("change", mount);
-    return () => {
-      cancelAnimationFrame(id);
-      screen.removeEventListener("change", mount);
-      dispose?.();
-    };
-  }, [open]);
-  function steer(e) {
-    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-    const b = e.currentTarget.getBoundingClientRect(),
-      dx = e.clientX - b.x - b.width / 2,
-      dz = e.clientY - b.y - b.height / 2;
-    const n = Math.max(24, Math.hypot(dx, dz));
-    controls.current.axis = [dx / n, dz / n];
-    e.currentTarget.firstChild.style.translate =
-      (dx / n) * 23 + "px " + (dz / n) * 23 + "px";
-  }
-  return (
-    <div className={"cityView " + (offline ? "offline" : "")}>
-      <div className="world" ref={host} />
-      {offline && (
-        <p>
-          {l
-            ? "WebGL indisponible. Choisis une destination."
-            : "WebGL unavailable. Choose a destination."}
-        </p>
-      )}
-      {places.map((place, i) => (
-        <button
-          ref={(el) => {
-            labels.current[i] = el;
-          }}
-          className={"pin " + (i === near ? "near" : "")}
-          key={i}
-          onClick={(e) => {
-            e.currentTarget.blur();
-            if (offline || !controls.current.travel || i === near) open(i);
-            else controls.current.travel(i);
-          }}
-        >
-          <MapPin size={13} />
-          {place[l]}
-        </button>
-      ))}
-      {!offline && (
-        <>
-          <div
-            className="joystick"
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId);
-              steer(e);
-            }}
-            onPointerMove={steer}
-            onLostPointerCapture={(e) => {
-              controls.current.axis = [0, 0];
-              e.currentTarget.firstChild.style.translate = "0 0";
-            }}
-          >
-            <i />
-          </div>
-          {near >= 0 && (
-            <button className="interact" onClick={() => open(near)}>
-              E · {places[near][l]}
-            </button>
-          )}
-        </>
-      )}
-    </div>
-  );
-}
 export default function Game({ exit }) {
   const l = useLang(),
     t = (en, fr) => (l ? fr : en);
+  const [step, change] = useState(0),
+    [active, activate] = useState(false);
+  const stage = useRef(null);
+  function jump(i) {
+    const root = stage.current.parentElement;
+    window.scrollTo(
+      0,
+      scrollY +
+        root.getBoundingClientRect().top +
+        ((root.offsetHeight - stage.current.offsetHeight) * i) /
+          (route.length - 1),
+    );
+  }
+  useEffect(() => {
+    const root = stage.current.parentElement;
+    function scroll() {
+      const rect = root.getBoundingClientRect();
+      const entering = Math.max(0, Math.min(1, rect.top / innerHeight));
+      // Animate the composited layer without invalidating styles on every map object.
+      const layer = stage.current;
+      if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        layer.style.opacity = Math.min(1, Math.max(0, 3 - entering * 6));
+        layer.style.transform = "translateY(" + -Math.max(0, rect.top) + "px)";
+      } else {
+        layer.style.opacity = 1;
+        layer.style.transform = "";
+      }
+      stage.current.toggleAttribute("inert", entering > 0.5);
+      activate(rect.top < innerHeight * 0.5 && rect.bottom > innerHeight * 0.5);
+      change(
+        Math.max(
+          0,
+          Math.min(
+            8,
+            Math.round(
+              (-rect.top * 8) / Math.max(1, rect.height - innerHeight),
+            ),
+          ),
+        ),
+      );
+    }
+    const id = requestAnimationFrame(scroll);
+    window.addEventListener("scroll", scroll, { passive: true });
+    window.addEventListener("resize", scroll);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("resize", scroll);
+    };
+  }, []);
   const modal = useRef(null),
     audio = useRef(null),
     closePanel = useRef(null);
@@ -335,6 +284,8 @@ export default function Game({ exit }) {
     t("Skill tree", "Compétences"),
     "Terminal",
     t("Achievements", "Succès"),
+    "Adam Fartout",
+    t("Trophy room", "Trophées"),
   ];
   const award = useCallback(
     (i) => save((old) => (old.includes(i) ? old : [...old, i])),
@@ -366,12 +317,17 @@ export default function Game({ exit }) {
   );
   useEffect(() => {
     const dialog = modal.current;
-    dialog.showModal();
+    if (panel !== null) dialog.showModal();
     return () => {
       dialog.close();
-      audio.current?.close();
     };
-  }, []);
+  }, [panel]);
+  useEffect(
+    () => () => {
+      audio.current?.close();
+    },
+    [],
+  );
   useEffect(() => {
     try {
       localStorage.atlas = JSON.stringify(visited);
@@ -385,8 +341,7 @@ export default function Game({ exit }) {
     else if (panel !== null) closePanel.current?.focus();
   }, [panel]);
   const go = (hash) => {
-    exit();
-    requestAnimationFrame(() => document.querySelector(hash)?.scrollIntoView());
+    exit(hash.slice(1));
   };
   async function toggle() {
     if (!audio.current) audio.current = new AudioContext();
@@ -397,24 +352,15 @@ export default function Game({ exit }) {
     }
     enable(!sound);
   }
-  const back = () => (panel === null ? exit() : set(null));
   return (
-    <dialog
-      ref={modal}
-      className="atlas"
-      aria-label="Atlas City"
-      data-lenis-prevent=""
-      onCancel={(e) => {
-        e.preventDefault();
-        back();
-      }}
-    >
+    <div className="atlas riding" ref={stage}>
       <div className="gameBase" inert={panel !== null}>
-        <CityView open={open} paused={panel !== null} />
+        <Ride open={open} paused={!active || panel !== null} step={step} />
+        <Tour step={step} jump={jump} open={open} exit={exit} />
         <div className="hud">
           <div>
-            <small>AF / 01</small>
-            <strong>Atlas City</strong>
+            <small>MAROC / N16</small>
+            <strong>Atlas Ride</strong>
           </div>
           <button
             className="tracker"
@@ -431,7 +377,10 @@ export default function Game({ exit }) {
           >
             {sound ? <Volume2 /> : <VolumeX />}
           </button>
-          <button onClick={exit} aria-label={t("Exit game", "Quitter le jeu")}>
+          <button
+            onClick={() => window.scrollTo(0, 0)}
+            aria-label={t("Back to intro", "Retour à la vidéo")}
+          >
             <X />
           </button>
         </div>
@@ -448,8 +397,8 @@ export default function Game({ exit }) {
         <div className="gameBar">
           <p>
             {t(
-              "WASD / arrows to move · E to enter · Or select a destination",
-              "ZQSD / flèches · E pour entrer · Ou choisir une destination",
+              "Scroll to ride · A / D to steer · E to explore",
+              "Défiler pour rouler · Q / D pour tourner · E pour explorer",
             )}
           </p>
           <button onClick={() => open(6)}>
@@ -462,84 +411,106 @@ export default function Game({ exit }) {
           </button>
         </div>
       </div>
-      {panel !== null && (
-        <div
-          className="veil"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) set(null);
-          }}
-        >
+      <dialog
+        className="atlasDetails"
+        ref={modal}
+        data-lenis-prevent=""
+        aria-label={titles[panel]}
+        onCancel={() => set(null)}
+      >
+        {panel !== null && (
           <div
-            className="place"
-            key={panel}
-            role="dialog"
-            aria-modal="true"
-            aria-label={titles[panel]}
+            className="veil"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) set(null);
+            }}
           >
-            <div className="panelTop">
-              <small>Atlas City / 0{panel + 1}</small>
-              <button
-                ref={closePanel}
-                aria-label={t("Back to city", "Retour en ville")}
-                onClick={() => set(null)}
-              >
-                <X />
-              </button>
-            </div>
-            <h2>{titles[panel]}</h2>
-            {panel < 6 ? (
-              <Place id={panel} open={open} go={go} win={win} />
-            ) : panel === 6 ? (
-              <SkillTree />
-            ) : panel === 7 ? (
-              <Console open={open} award={award} />
-            ) : (
-              <>
-                <p>
-                  {total}/6 {t("destinations visited", "lieux visités")} ·{" "}
-                  {flags.filter(Boolean).length}/5 {titles[8]}
-                </p>
-                <div className="badges">
-                  {badges.map((b, i) => (
-                    <div key={i} className={flags[i] ? "earned" : ""}>
-                      {flags[i] ? <Check /> : <Trophy />}
-                      {b[l]}
-                      <small>
-                        {
-                          [
-                            t("Enter a location", "Entrer dans un lieu"),
-                            t("Visit all six", "Visiter les six lieux"),
-                            t("Win at volleyball", "Gagner au volley"),
-                            t(
-                              "Try Morocco’s calling code in Terminal",
-                              "Essayer l’indicatif du Maroc dans le terminal",
-                            ),
-                            t("Find the moon", "Trouver la lune"),
-                          ][i]
-                        }
-                      </small>
-                    </div>
-                  ))}
-                </div>
-                {places.map((p, i) => (
-                  <button key={i} onClick={() => open(i)}>
-                    {p[l]} {visited.includes(i) ? <Check /> : <MapPin />}
+            <div
+              className="place"
+              key={panel}
+              role="dialog"
+              aria-modal="true"
+              aria-label={titles[panel]}
+            >
+              <div className="panelTop">
+                <small>Atlas Ride / 0{panel + 1}</small>
+                <button
+                  ref={closePanel}
+                  aria-label={t("Back to road", "Retour sur la route")}
+                  onClick={() => set(null)}
+                >
+                  <X />
+                </button>
+              </div>
+              <h2>{titles[panel]}</h2>
+              {panel < 6 ? (
+                <Place id={panel} open={open} go={go} win={win} />
+              ) : panel === 6 ? (
+                <SkillTree />
+              ) : panel === 9 ? (
+                <>
+                  <p>{route[0][4 + l]}</p>
+                  <button onClick={() => go("#book")}>
+                    {t("Read my story", "Lire mon parcours")} ↗
                   </button>
-                ))}
-              </>
-            )}
-            {panel < 6 && (
-              <button
-                className="leaveGame"
-                onClick={() => go("#" + places[panel][2])}
-              >
-                {t("View in portfolio", "Voir dans le portfolio")}{" "}
-                <ArrowUpRight />
-              </button>
-            )}
+                  <a {...cvDownload}>
+                    {t("Download CV (French)", "Télécharger le CV")} ↓
+                  </a>
+                </>
+              ) : panel === 7 ? (
+                <Console open={open} award={award} />
+              ) : (
+                <>
+                  <a href={certificate} target="_blank" rel="noreferrer">
+                    <Trophy /> Google AI ·{" "}
+                    {t("Verify certificate", "Vérifier le certificat")} ↗
+                  </a>
+                  <p>
+                    {total}/6 {t("destinations visited", "lieux visités")} ·{" "}
+                    {flags.filter(Boolean).length}/5 {titles[8]}
+                  </p>
+                  <div className="badges">
+                    {badges.map((b, i) => (
+                      <div key={i} className={flags[i] ? "earned" : ""}>
+                        {flags[i] ? <Check /> : <Trophy />}
+                        {b[l]}
+                        <small>
+                          {
+                            [
+                              t("Enter a location", "Entrer dans un lieu"),
+                              t("Visit all six", "Visiter les six lieux"),
+                              t("Win at volleyball", "Gagner au volley"),
+                              t(
+                                "Try Morocco’s calling code in Terminal",
+                                "Essayer l’indicatif du Maroc dans le terminal",
+                              ),
+                              t("Find the moon", "Trouver la lune"),
+                            ][i]
+                          }
+                        </small>
+                      </div>
+                    ))}
+                  </div>
+                  {places.map((p, i) => (
+                    <button key={i} onClick={() => open(i)}>
+                      {p[l]} {visited.includes(i) ? <Check /> : <MapPin />}
+                    </button>
+                  ))}
+                </>
+              )}
+              {panel < 6 && (
+                <button
+                  className="leaveGame"
+                  onClick={() => go("#" + places[panel][2])}
+                >
+                  {t("View in portfolio", "Voir dans le portfolio")}{" "}
+                  <ArrowUpRight />
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-      )}
-    </dialog>
+        )}
+      </dialog>
+    </div>
   );
 }
