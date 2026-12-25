@@ -2,5 +2,5 @@
 2:I[7795,["892","static/chunks/892-8b956f0c65d5bcc9.js","558","static/chunks/558-38034c824bd2ce39.js","795","static/chunks/795-1df0f256536e83ec.js","419","static/chunks/app/projects/%5Bslug%5D/page-39dd846c8c650724.js"],"CaseStudy"]
 3:I[484,[],"OutletBoundary"]
 4:"$Sreact.suspense"
-0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"slug":"movie-viewer"}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"De-XF7lSL8cgH6-1hwiLI"}
+0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"slug":"movie-viewer"}],null,["$","$L3",null,{"children":["$","$4",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"XeNKDUN4dBxF-mPvU2eZS"}
 5:null
