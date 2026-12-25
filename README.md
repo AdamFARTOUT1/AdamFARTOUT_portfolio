@@ -6,7 +6,7 @@ Use Node 22 and `npm ci`. Start development with `npm run dev`. Run `npm run lin
 
 ## Content
 
-Edit projects, roles, links and skill groups in `app/data.js`. Keep both PDFs in `public` in sync. The local question classifier in `app/components/Assistant.jsx` ranks bilingual topics using TF-IDF and returns portfolio answers. It does not send visitor queries to a server. Contact forms prepare a draft for the visitor to send via mail or WhatsApp.
+Edit projects, roles, links and skill groups in `app/data.js`. Both languages download the latest French TDIA CV from `public/resume.pdf` via the shared `cvDownload` link. The local question classifier in `app/components/Assistant.jsx` ranks bilingual topics using TF-IDF and returns portfolio answers. It does not send visitor queries to a server. Contact forms prepare a draft for the visitor to send via mail or WhatsApp.
 
 ## GitHub Pages
 
@@ -14,7 +14,7 @@ Build with `NEXT_PUBLIC_BASE_PATH=/AdamFARTOUT_portfolio npm run build -- --webp
 
 ## Atlas City
 
-On the homepage, select Game Mode or the scan target over the glasses. Recruiter Mode jumps straight to the portfolio. The video can be paused and respects reduced motion. For accurate video scrubbing, serve the MP4 with byte-range support, as on GitHub Pages.
+On the homepage, select Game Mode or the scan target over the glasses. Recruiter Mode jumps straight to the portfolio. Mouse movement gently pans the playing video. Drag horizontally or scroll to scrub. The video can be paused and respects reduced motion. For accurate video scrubbing, serve the MP4 with byte-range support, as on GitHub Pages.
 
 In the city, move with WASD, arrow keys, the touch joystick or clicks. Press E near a landmark or choose its label to visit. Escape closes the current panel, then the game. The trophy button shows progress and hints. Sound is opt-in. Achievements are stored locally in the browser under `atlas`. If WebGL is unavailable, the destination menu still opens the same content.
 

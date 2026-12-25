@@ -1,5 +1,9 @@
 export const asset = (path) =>
   (process.env.NEXT_PUBLIC_BASE_PATH || "") + "/" + path;
+export const cvDownload = {
+  href: asset("resume.pdf?v=tdia"),
+  download: "CV-Adam-Fartout-TDIA.pdf",
+};
 export const email = "adamfartout1@gmail.com";
 export const github = "https://github.com/AdamFARTOUT1";
 export const linkedin = "https://www.linkedin.com/in/adam-fartout-4042972b0/";

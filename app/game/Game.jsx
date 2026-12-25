@@ -15,6 +15,7 @@ import { useLang } from "../components/Navbar";
 import Assistant from "../components/Assistant";
 import {
   asset,
+  cvDownload,
   projects,
   email,
   linkedin,
@@ -199,9 +200,7 @@ function Place({ id, open, go, win }) {
       <a href={github} target="_blank" rel="noreferrer">
         GitHub ↗
       </a>
-      <a href={asset(l ? "resume.pdf" : "resume-en.pdf")} download>
-        {t("Download résumé", "Télécharger le CV")} ↓
-      </a>
+      <a {...cvDownload}>{t("Download CV (French)", "Télécharger le CV")} ↓</a>
     </>
   );
 }

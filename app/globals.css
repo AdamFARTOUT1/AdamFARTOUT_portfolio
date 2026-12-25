@@ -945,7 +945,7 @@ summary {
 .cinema video {
   object-fit: contain !important;
 }
-.wrap > section {
+.sectionHold > section {
   scroll-margin-top: 10px;
 }
 #about,
@@ -1366,7 +1366,7 @@ footer.wrap {
   }
 }
 @supports (animation-timeline: view()) {
-  .wrap > section:not(#projects) {
+  .sectionHold > section:not(#projects) {
     animation: enter linear both;
     animation-timeline: view();
     animation-range: entry 0% entry 20%;
@@ -1402,7 +1402,7 @@ footer.wrap {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wrap > section {
+  .sectionHold > section {
     animation: none !important;
   }
 }
@@ -1422,5 +1422,18 @@ footer.wrap {
   }
   .city .leaflet-bottom {
     bottom: 90px;
+  }
+}
+
+/* A short travel distance holds each section, without locking wheel or touch input. */
+@media (prefers-reduced-motion: no-preference) {
+  .sectionHold::after {
+    content: "";
+    display: block;
+    height: clamp(48px, 9svh, 94px);
+  }
+  #main .sectionHold > section {
+    position: sticky;
+    top: clamp(0px, 3svh, 32px);
   }
 }

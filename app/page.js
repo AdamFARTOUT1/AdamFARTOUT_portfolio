@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { FaLinkedin, FaInstagram, FaGithub, FaWhatsapp } from "react-icons/fa";
 import {
-  asset,
+  cvDownload,
   roles,
   skills,
   certificate,
@@ -180,12 +180,8 @@ function Resume({ dialog }) {
         </button>
       </div>
       <p>{email} · Casablanca</p>
-      <a
-        className="btn"
-        href={asset(l ? "resume.pdf" : "resume-en.pdf")}
-        download
-      >
-        {l ? "Télécharger le CV" : "Download résumé"} <Download />
+      <a className="btn" {...cvDownload}>
+        {l ? "Télécharger le CV" : "Download CV (French)"} <Download />
       </a>
       <details open>
         <summary>{l ? "Expérience" : "Experience"}</summary>
@@ -410,123 +406,142 @@ export default function Home() {
       <div className="wrap">
         {" "}
         <Resume dialog={dialog} />
-        <section id="about">
-          <div>
-            <Heading n="01" title={t("About me", "Mon profil")} />
-          </div>
-          <div>
-            <p className="large">
-              {l
-                ? "À l’ENSA Al Hoceima, j’étudie la "
-                : "At ENSA Al Hoceima, I study "}
-              <strong>
-                {t(
-                  "digital transformation and AI",
-                  "transformation digitale et l’IA",
-                )}
-              </strong>
-              {t(
-                ". I build software that turns ",
-                ". Je crée des logiciels qui transforment les ",
-              )}
-              <em>{t("sensor readings", "mesures des capteurs")}</em>
-              {t(
-                " into answers people can use.",
-                " en réponses utiles sur le terrain.",
-              )}
-            </p>
-            <div className="actions">
-              <a className="textLink" href="#experience">
-                {t("View experience", "Voir mon expérience")} ↓
-              </a>{" "}
-              <button
-                className="textLink"
-                onClick={() => dialog.current.showModal()}
-              >
-                {t("Explore my résumé", "Consulter mon CV")} <ArrowUpRight />
-              </button>
+        <div className="sectionHold">
+          <section id="about">
+            <div>
+              <Heading n="01" title={t("About me", "Mon profil")} />
             </div>
-            <Stats />
-          </div>
-        </section>
-        <Story />
-        <section id="projects">
-          <Heading
-            n="02"
-            title={t("Featured projects", "Projets sélectionnés")}
-          />
-          <Projects />
-        </section>
-        <section id="experience" className="split">
-          <Heading n="03" title={t("Experience", "Expérience")} />
-          <Timeline />
-        </section>
-        <section id="skills">
-          <Heading n="04" title={t("My arsenal", "Compétences")} />
-          <SkillTree />
-          <div className="skillGrid">
-            {skills.map((g) => (
-              <div className="skill" key={g[0]}>
-                <h3>{g[l]}</h3>
-                <div className="tech">
-                  {g[2].map((a) => {
-                    const Icon = icons[a] || Code2;
-                    return (
-                      <span key={a}>
-                        <Icon />
-                        {a}
-                      </span>
-                    );
-                  })}
-                </div>
+            <div>
+              <p className="large">
+                {l
+                  ? "À l’ENSA Al Hoceima, j’étudie la "
+                  : "At ENSA Al Hoceima, I study "}
+                <strong>
+                  {t(
+                    "digital transformation and AI",
+                    "transformation digitale et l’IA",
+                  )}
+                </strong>
+                {t(
+                  ". I build software that turns ",
+                  ". Je crée des logiciels qui transforment les ",
+                )}
+                <em>{t("sensor readings", "mesures des capteurs")}</em>
+                {t(
+                  " into answers people can use.",
+                  " en réponses utiles sur le terrain.",
+                )}
+              </p>
+              <div className="actions">
+                <a className="textLink" href="#experience">
+                  {t("View experience", "Voir mon expérience")} ↓
+                </a>{" "}
+                <button
+                  className="textLink"
+                  onClick={() => dialog.current.showModal()}
+                >
+                  {t("Explore my résumé", "Consulter mon CV")} <ArrowUpRight />
+                </button>
               </div>
-            ))}
-          </div>
-        </section>
-        <section id="education" className="split">
-          <Heading n="05" title={t("Education", "Formation")} />
-          <Education />
-        </section>
-        <section id="beyond" className="split">
-          <div>
-            <Heading n="06" title={t("Beyond code", "Vie associative")} />
-            <h3>Olympics Season 2</h3>
-            <p>
-              {t(
-                "I helped organize the second edition of the Olympics at ENSA Al Hoceima. Students competed on the volleyball and basketball courts, at chessboards and around the billiard tables.",
-                "J’ai participé à l’organisation de la deuxième édition des Olympics à l’ENSA Al Hoceima. Les étudiants se sont affrontés au volley-ball, au basket-ball, aux échecs et au billard.",
-              )}
-            </p>
-            <p>
-              {t(
-                "Away from the organizing team, I play volleyball, go hiking and follow PC hardware.",
-                "En dehors de l’organisation, je pratique le volley-ball et la randonnée et je suis l’actualité du matériel informatique.",
-              )}
-            </p>
-            <a
-              className="textLink"
-              target="_blank"
-              rel="noreferrer"
-              href={linkedin + "recent-activity/all/"}
-            >
-              {t("Photos on LinkedIn", "Photos sur LinkedIn")} <ArrowUpRight />
-            </a>
-          </div>
-          <Gallery />
-        </section>
-        <section id="ask" className="split">
-          <div>
-            <Heading n="07" title="Ask Adam AI" />
-            <p>
-              {t(
-                "Ask a question in English or French. A local classifier looks up answers in my résumé and project notes. Your questions stay in this browser.",
-                "Pose une question en français ou en anglais. Un classificateur local retrouve les réponses dans mon CV et mes fiches projets. Tes questions restent dans ton navigateur.",
-              )}
-            </p>
-          </div>
-          <Assistant key={l} />
-        </section>
-        <Contact />
+              <Stats />
+            </div>
+          </section>
+        </div>
+        <div className="sectionHold">
+          <Story />
+        </div>
+        <div className="sectionHold">
+          <section id="projects">
+            <Heading
+              n="02"
+              title={t("Featured projects", "Projets sélectionnés")}
+            />
+            <Projects />
+          </section>
+        </div>
+        <div className="sectionHold">
+          <section id="experience" className="split">
+            <Heading n="03" title={t("Experience", "Expérience")} />
+            <Timeline />
+          </section>
+        </div>
+        <div className="sectionHold">
+          <section id="skills">
+            <Heading n="04" title={t("My arsenal", "Compétences")} />
+            <SkillTree />
+            <div className="skillGrid">
+              {skills.map((g) => (
+                <div className="skill" key={g[0]}>
+                  <h3>{g[l]}</h3>
+                  <div className="tech">
+                    {g[2].map((a) => {
+                      const Icon = icons[a] || Code2;
+                      return (
+                        <span key={a}>
+                          <Icon />
+                          {a}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+        <div className="sectionHold">
+          <section id="education" className="split">
+            <Heading n="05" title={t("Education", "Formation")} />
+            <Education />
+          </section>
+        </div>
+        <div className="sectionHold">
+          <section id="beyond" className="split">
+            <div>
+              <Heading n="06" title={t("Beyond code", "Vie associative")} />
+              <h3>Olympics Season 2</h3>
+              <p>
+                {t(
+                  "I helped organize the second edition of the Olympics at ENSA Al Hoceima. Students competed on the volleyball and basketball courts, at chessboards and around the billiard tables.",
+                  "J’ai participé à l’organisation de la deuxième édition des Olympics à l’ENSA Al Hoceima. Les étudiants se sont affrontés au volley-ball, au basket-ball, aux échecs et au billard.",
+                )}
+              </p>
+              <p>
+                {t(
+                  "Away from the organizing team, I play volleyball, go hiking and follow PC hardware.",
+                  "En dehors de l’organisation, je pratique le volley-ball et la randonnée et je suis l’actualité du matériel informatique.",
+                )}
+              </p>
+              <a
+                className="textLink"
+                target="_blank"
+                rel="noreferrer"
+                href={linkedin + "recent-activity/all/"}
+              >
+                {t("Photos on LinkedIn", "Photos sur LinkedIn")}{" "}
+                <ArrowUpRight />
+              </a>
+            </div>
+            <Gallery />
+          </section>
+        </div>
+        <div className="sectionHold">
+          <section id="ask" className="split">
+            <div>
+              <Heading n="07" title="Ask Adam AI" />
+              <p>
+                {t(
+                  "Ask a question in English or French. A local classifier looks up answers in my résumé and project notes. Your questions stay in this browser.",
+                  "Pose une question en français ou en anglais. Un classificateur local retrouve les réponses dans mon CV et mes fiches projets. Tes questions restent dans ton navigateur.",
+                )}
+              </p>
+            </div>
+            <Assistant key={l} />
+          </section>
+        </div>
+        <div className="sectionHold">
+          <Contact />
+        </div>
       </div>
     </main>
   );

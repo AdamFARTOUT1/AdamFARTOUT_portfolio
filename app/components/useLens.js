@@ -49,7 +49,9 @@ export function useLens(hero, video, stop, reduce, clean, state) {
       visible = false,
       progress = 0,
       last = 0,
-      hoverTime = 0,
+      scrollUntil = 0,
+      drag = null,
+      aim = 0.5,
       pointer = 0.5,
       target = 0,
       dots = [],
@@ -61,6 +63,8 @@ export function useLens(hero, video, stop, reduce, clean, state) {
       return;
     }
     const scan = state === "scan";
+    const title = root.querySelector(".titleLink");
+    title.inert = clean;
     function measure() {
       w = frame.clientWidth;
       h = frame.clientHeight;
@@ -100,25 +104,59 @@ export function useLens(hero, video, stop, reduce, clean, state) {
     }
     function update() {
       const rect = root.getBoundingClientRect();
+      const before = progress;
       progress =
         reduce || clean ? 0 : clamp(-rect.top / Math.max(1, rect.height - h));
-      if (progress > 0) hoverTime = 0;
+      if (progress !== before) {
+        scrollUntil = performance.now() + 95;
+        aim = 0.5;
+        title.inert = clean || progress > 0.57;
+      }
       if (visible && !raf) raf = requestAnimationFrame(tick);
     }
-    function point(e) {
+    function down(e) {
       if (
-        stop ||
-        clean ||
-        reduce ||
-        progress ||
         !visible ||
-        state !== "home" ||
-        e.pointerType === "touch"
+        stop ||
+        reduce ||
+        clean ||
+        scan ||
+        e.button !== 0 ||
+        !e.isPrimary ||
+        e.target.closest("a,button")
       )
         return;
-      if (e.target.closest("button,a")) return;
-      pointer = clamp(e.clientX / w);
-      hoverTime = performance.now() + 1100;
+      drag = {
+        id: e.pointerId,
+        x: e.clientX,
+        time: v.currentTime,
+        moved: false,
+      };
+      frame.setPointerCapture(e.pointerId);
+    }
+    function point(e) {
+      if (stop || clean || reduce || !visible || scan) return;
+      if (drag && e.pointerId === drag.id) {
+        if (Math.abs(e.clientX - drag.x) > 5) {
+          drag.moved = true;
+          frame.classList.add("scrubbing");
+        }
+        if (drag.moved && Number.isFinite(v.duration)) {
+          target =
+            (drag.time + ((e.clientX - drag.x) / w) * v.duration + v.duration) %
+            v.duration;
+        }
+      } else if (!progress && e.pointerType === "mouse") {
+        aim = clamp(e.clientX / w);
+      }
+    }
+    function leave() {
+      aim = 0.5;
+    }
+    function release(e) {
+      if (e.pointerId !== drag?.id) return;
+      drag = null;
+      frame.classList.remove("scrubbing");
     }
     function tick(now) {
       raf = 0;
@@ -129,17 +167,23 @@ export function useLens(hero, video, stop, reduce, clean, state) {
       }
       last = now;
       const elapsed = (now - start) / 1000;
+      // Normal pointer movement never interrupts decoding. Only direct
+      // manipulation of the timeline or the glasses transition seeks.
+      pointer += (aim - pointer) * 0.18;
+      const pan = stop || reduce || clean || scan ? 0 : (pointer - 0.5) * -2.4;
+      v.style.setProperty("--pan", pan.toFixed(3) + "%");
+      v.style.setProperty(
+        "--overscan",
+        pan === 0 ? 0 : Math.min(0.03, Math.abs(pan) * 0.026).toFixed(4),
+      );
       const seek =
-        scan || (!stop && !clean && (progress > 0 || now < hoverTime));
+        scan || (!stop && !clean && (drag?.moved || now < scrollUntil));
       const d = v.duration;
       if (seek || stop) {
-        v.pause();
+        if (!v.paused) v.pause();
         if (seek && d > 0 && Number.isFinite(d) && !v.seeking) {
-          target = scan
-            ? 0.01
-            : progress
-              ? progress * (d - 0.05)
-              : (((pointer - 0.5) * 0.46 + 1) % 1) * d;
+          if (scan) target = 0.01;
+          else if (!drag?.moved) target = progress * (d - 0.05);
           if (
             v.seekable.length &&
             v.seekable.end(v.seekable.length - 1) >= target &&
@@ -162,7 +206,7 @@ export function useLens(hero, video, stop, reduce, clean, state) {
           ? 0.3
           : clamp(0.42 - 0.055 * Math.max(1, w / 1.778 / h), 0.24, 0.4);
       const blend = scan ? clamp(elapsed / 0.96) : progress;
-      root.style.setProperty("--lens-x", cx * 100 + "%");
+      root.style.setProperty("--lens-x", (cx * 100 + pan).toFixed(2) + "%");
       root.style.setProperty("--lens-y", cy * 100 + "%");
       root.style.setProperty(
         "--zoom",
@@ -213,14 +257,21 @@ export function useLens(hero, video, stop, reduce, clean, state) {
     size.observe(frame);
     observer.observe(root);
     window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("pointermove", point);
+    frame.addEventListener("pointerdown", down);
+    frame.addEventListener("pointermove", point);
+    frame.addEventListener("pointerleave", leave);
+    frame.addEventListener("lostpointercapture", release);
     document.fonts.addEventListener("loadingdone", measure);
     return () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
       size.disconnect();
       window.removeEventListener("scroll", update);
-      window.removeEventListener("pointermove", point);
+      frame.removeEventListener("pointerdown", down);
+      frame.removeEventListener("pointermove", point);
+      frame.removeEventListener("pointerleave", leave);
+      frame.removeEventListener("lostpointercapture", release);
+      frame.classList.remove("scrubbing");
       document.fonts.removeEventListener("loadingdone", measure);
     };
   }, [hero, video, stop, reduce, clean, state]);

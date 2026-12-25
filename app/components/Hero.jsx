@@ -10,9 +10,8 @@ import {
   Gamepad2,
   BriefcaseBusiness,
   ScanLine,
-  Download,
 } from "lucide-react";
-import { asset } from "../data";
+import { asset, cvDownload } from "../data";
 import { useLang, Mark } from "./Navbar";
 import { useLens } from "./useLens";
 
@@ -115,10 +114,9 @@ export default function Hero() {
           <div className="heroText" inert={clean}>
             <a
               className="titleLink"
-              href={asset(l ? "resume.pdf" : "resume-en.pdf")}
-              download
+              {...cvDownload}
               aria-label={t(
-                "Adam Fartout — download résumé",
+                "Adam Fartout — download CV in French",
                 "Adam Fartout — télécharger le CV",
               )}
             >
@@ -147,6 +145,9 @@ export default function Hero() {
                   </span>
                 ))}
               </h1>
+              <span aria-hidden="true" className="cvHint">
+                {t("Click to download my CV", "Clique pour télécharger mon CV")}
+              </span>
             </a>
             <p>
               {t(
@@ -162,13 +163,6 @@ export default function Hero() {
               <a className="btn outline" href="#about">
                 <BriefcaseBusiness />
                 {t("Recruiter mode", "Mode recruteur")}
-              </a>
-              <a
-                className="cvShort"
-                href={asset(l ? "resume.pdf" : "resume-en.pdf")}
-                download
-              >
-                <Download size={16} /> CV
               </a>
             </div>
           </div>
